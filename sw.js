@@ -12,10 +12,12 @@
  * the network first (with a short timeout), so updates to the HTML arrive on the
  * next visit that has signal.
  */
-const VERSION = 'v7';  // v7 (October 3, 2026): Learn tab and quiz levels from the reviewed question bank; v6 (September 27, 2026): reliable sheet swipes + location Help; v5: GPS check; v4: steadier location; v3: OSM trails; v2: phone app shell
+const VERSION = 'v8-2.4.1';  // v8 (October 2026): built from the shared Field Guide Kit; v7 (October 3, 2026): Learn tab and quiz levels from the reviewed question bank; v6 (September 27, 2026): reliable sheet swipes + location Help; v5: GPS check; v4: steadier location; v3: OSM trails; v2: phone app shell
 const SHELL_CACHE = 'woodring-shell-' + VERSION;
 const TILE_CACHE = 'woodring-tiles-v1';
 const API_CACHE = 'woodring-api-v1';
+const PHOTO_CACHE = 'woodring-photos-v1';  // species photos from Wikipedia (kit 2.1)
+const MAX_PHOTOS = 300;
 const MAX_TILES = 800;          // total tiles kept in the tile cache
 const MAX_REQUEST_TILES = 260;  // most tiles one "save this view" request may ask for
 const NAV_TIMEOUT_MS = 4000;    // weak signal: give up on the network after this long
@@ -139,6 +141,23 @@ async function tileHandler(req) {
   }
 }
 
+async function photoHandler(req) {
+  const cache = await caches.open(PHOTO_CACHE);
+  const hit = await cache.match(req.url);
+  if (hit) return hit;
+  try {
+    const res = await fetch(req);
+    if (res && (res.ok || res.type === 'opaque')) {
+      await cache.put(req.url, res.clone());
+      const keys = await cache.keys();
+      for (let i = 0; i < keys.length - MAX_PHOTOS; i++) await cache.delete(keys[i]);
+    }
+    return res;
+  } catch (err) {
+    return Response.error();
+  }
+}
+
 async function networkFirstApi(req) {
   const cache = await caches.open(API_CACHE);
   try {
@@ -160,6 +179,8 @@ self.addEventListener('fetch', event => {
     event.respondWith(networkFirstNavigation(req));
   } else if (isTile(url)) {
     event.respondWith(tileHandler(req));
+  } else if (url.hostname === 'upload.wikimedia.org') {
+    event.respondWith(photoHandler(req));
   } else if (url.hostname === 'api.inaturalist.org') {
     event.respondWith(networkFirstApi(req));
   } else if (url.origin === self.location.origin || STATIC_HOSTS.includes(url.hostname)) {
