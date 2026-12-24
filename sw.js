@@ -12,7 +12,7 @@
  * the network first (with a short timeout), so updates to the HTML arrive on the
  * next visit that has signal.
  */
-const VERSION = 'v8-2.4.1';  // v8 (October 2026): built from the shared Field Guide Kit; v7 (October 3, 2026): Learn tab and quiz levels from the reviewed question bank; v6 (September 27, 2026): reliable sheet swipes + location Help; v5: GPS check; v4: steadier location; v3: OSM trails; v2: phone app shell
+const VERSION = 'v8-2.5.0';  // v8 (October 2026): built from the shared Field Guide Kit; v7 (October 3, 2026): Learn tab and quiz levels from the reviewed question bank; v6 (September 27, 2026): reliable sheet swipes + location Help; v5: GPS check; v4: steadier location; v3: OSM trails; v2: phone app shell
 const SHELL_CACHE = 'woodring-shell-' + VERSION;
 const TILE_CACHE = 'woodring-tiles-v1';
 const API_CACHE = 'woodring-api-v1';
